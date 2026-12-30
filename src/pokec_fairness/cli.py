@@ -1,6 +1,7 @@
 """Command line: ``pokec-fairness data`` downloads a subset, ``pokec-fairness run`` runs an experiment."""
 
 import argparse
+import os
 import time
 from pathlib import Path
 
@@ -43,13 +44,24 @@ def _data(options: argparse.Namespace) -> None:
     download(DATASETS[options.dataset], options.data / options.dataset)
 
 
+def _deterministic_device(name: str) -> torch.device:
+    """Select the device and make repeated runs on it identical.
+
+    Neighbour aggregation on a GPU sums in an arbitrary order by default, which is enough to move the
+    excess gap of a single seed by more than a point.
+    """
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
+    return torch.device(name)
+
+
 def _run(options: argparse.Namespace) -> None:
     experiment = load_experiment(options.config)
     methods = options.methods or experiment.methods
     seeds = options.seeds or experiment.seeds
     hidden_dims = options.hidden or experiment.hidden_dims
     output = options.output or Path("results") / experiment.name
-    device = torch.device(options.device)
+    device = _deterministic_device(options.device)
 
     graph = load_graph(experiment, options.data)
     description = report.describe_graph(graph)
