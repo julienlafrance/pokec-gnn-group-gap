@@ -76,5 +76,5 @@ age count as "under 25" when FairDrop compares two ends of an edge.
 The seed sets the split, the initial weights, the dropout and the sampling. The command line turns on PyTorch's
 deterministic algorithms: without them, the same seed run twice on a GPU gave excess gaps up to 1.5 points apart
 for GraphSAGE (two seeds compared, raw output not published). Scores still depend on the hardware: against a run on 8 CPU cores, the excess gap of
-a single seed moved by up to 6.3 points, and the mean over 10 seeds by less than 1. That run was stopped after five methods at
+a single seed moved by up to 5.1 points, and the mean over 10 seeds by 0.5 at most. That run was stopped after five methods at
 hidden size 256; its scores are in [`results/school_age_cpu`](../results/school_age_cpu).

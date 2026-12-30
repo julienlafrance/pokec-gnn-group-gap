@@ -10,20 +10,22 @@ The task: on Pokec-z, a Slovak social network, predict whether a user declares s
 education. In the data, 38 % of the under-25s do and 71 % of the others, a gap of 33.1 points. The **excess gap**
 is the gap in the model's answers minus the gap in the data.
 
-| Excess gap in points, mean ± standard deviation over 10 seeds | All declared levels | Without university-only users |
-|---|---|---|
-| Gap in the data | 33.1 | 51.8 |
-| MLP, same features, no graph | +9.0 ± 1.8 | −6.6 ± 1.4 |
-| GraphSAGE | **+14.9 ± 1.9** | **+1.0 ± 1.9** |
-| GraphSAGE + resampling | +0.8 ± 3.1 | −4.1 ± 1.1 |
-| GraphSAGE + reweighting | +0.7 ± 2.9 | −5.3 ± 2.2 |
+| Excess gap in points, mean ± standard deviation over 10 seeds | Predicted labels | Probabilities, before the 0.5 threshold | Labels, without university-only users |
+|---|---|---|---|
+| MLP, same features, no graph | **+9.2 ± 1.9** | −6.0 ± 1.3 | −5.9 ± 1.4 |
+| GraphSAGE | **+14.0 ± 2.5** | **−0.2 ± 1.9** | +0.8 ± 0.7 |
+| GraphSAGE + resampling | +2.0 ± 3.1 | −6.3 ± 5.1 | −3.5 ± 1.2 |
+| GraphSAGE + reweighting | +1.6 ± 2.4 | −8.1 ± 4.0 | −5.3 ± 1.7 |
 
-- **The amplification depends on the label.** The original filter counts users who only declared university as
-  negatives, although they finished secondary school. Leave them out, and GraphSAGE's excess almost disappears.
-- **The graph raises the gap in both cases**, by 5.8 and 7.6 points on average. An MLP that never sees an edge has a lower excess gap on
-  10 of 10 seeds with the first label, and on 10 of 10 with the second. The graph also improves macro-F1, by
-  3.6 and 6.0 points.
-- **A correction is not free of risk.** Resampling and reweighting cancel the excess of the first task on average, for
+**With the original label, GraphSAGE widens the gap in its yes-or-no answers but, on average, not in its probabilities.
+A model without the graph already shows 65 % of that excess.**
+
+- **What the graph adds** is the difference between GraphSAGE and the MLP on the same split: 4.9 ± 3.1 points, positive on
+  10 of 10 seeds (from +0.2 to +12.4). It also improves macro-F1 by 3.9 points.
+- **The excess depends on the label.** The original filter counts users who only declared university as negatives, although
+  they finished secondary school. Without them the gap in the data is 51.8 points and GraphSAGE's excess is
+  +0.8 ± 0.7. The graph still adds 6.7 ± 1.2 points, positive on 10 of 10 seeds.
+- **A correction can overshoot.** Resampling and reweighting remove most of the excess of the first task on average, for
   about 2 points of macro-F1. On the second there is little to cancel, and they push the gap below that of the data.
 
 The full tables, with FairDrop, a FairGNN variant and INLP, are in [docs/results.md](docs/results.md).
@@ -67,7 +69,7 @@ Three choices worth a look:
   boolean mask, which removes the duplicates: the method ran, and equalled the baseline.
   [`test_corrections_reach_training.py`](tests/test_corrections_reach_training.py) fails on that version.
 - **An experiment is a file.** Label, groups, scorable users, removed features and methods are in
-  [`configs/`](configs). The second column of the table above is a change of configuration, not of code.
+  [`configs/`](configs). The last column of the table above is a change of configuration, not of code.
 
 Start reading at [`experiment.py`](src/pokec_fairness/experiment.py), then [`metrics.py`](src/pokec_fairness/metrics.py).
 
@@ -84,7 +86,7 @@ docs/                 method, results, decisions
 
 ```bash
 make install-cuda
-make results DEVICE=cuda   # 16 minutes on an RTX 3090
+make results DEVICE=cuda   # 10 minutes on an RTX 4090
 ```
 
 This trains the 180 models of the tables and probes 20 more, then rewrites `results/` and the figure. `make results` alone
@@ -92,13 +94,13 @@ uses the CPU; it was not timed to the end, and one GraphSAGE training took 79 s 
 come from the commit written in [`run.json`](results/school_age/run.json).
 
 Two runs on the same machine give the same scores. Between the GPU and a CPU, the excess gap of a single seed moved by up to
-6.3 points, and the mean over 10 seeds by less than 1 ([`results/school_age_cpu`](results/school_age_cpu)).
+5.1 points, and the mean over 10 seeds by 0.5 at most ([`results/school_age_cpu`](results/school_age_cpu)).
 
 ## Limitations
 
 - **One dataset and one pair of groups, chosen for their excess.** Secondary school × age ranked second among 549 pairs
-  of label and group. Over all the pairs, the
-  median excess was −0.1 points: amplification is not the rule here ([how they were chosen](docs/decisions.md)).
+  of label and group. Over all the pairs, the median excess was −0.1 points: amplification is not the rule here
+  ([how they were chosen](docs/decisions.md)).
 - **The ± are not confidence intervals.** Every seed splits the same users again.
 - **An excess gap of zero is not fairness.** It means that the model reproduces the gap in the data, whatever the
   reasons for that gap.
