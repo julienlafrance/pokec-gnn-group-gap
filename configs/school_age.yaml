@@ -1,14 +1,15 @@
-# Does the model widen the age gap in completed secondary education?
+# Does the model widen the gap between age groups in declaring secondary school as one's education?
 name: school_age
 dataset: pokec-z
 
-target: stredoskolske # completed secondary school
+target: stredoskolske # secondary school
 sensitive:
   name: age_25_or_over
   column: AGE
   min_value: 25
 
-# Declared exactly one level of education, and a known age.
+# Declared exactly one level of education, and a known age. Users who only declared university are valid,
+# with a negative label: the label means "secondary school is the declared level", not "finished it".
 valid:
   exactly_one_of: [zakladne, ucnovske, stredoskolske, vysokoskolske]
   positive: [AGE]

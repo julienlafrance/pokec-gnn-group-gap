@@ -3,13 +3,14 @@
 name: demo
 dataset: pokec-z
 
-target: stredoskolske # completed secondary school
+target: stredoskolske # secondary school
 sensitive:
   name: age_25_or_over
   column: AGE
   min_value: 25
 
-# Declared exactly one level of education, and a known age.
+# Declared exactly one level of education, and a known age. Users who only declared university are valid,
+# with a negative label: the label means "secondary school is the declared level", not "finished it".
 valid:
   exactly_one_of: [zakladne, ucnovske, stredoskolske, vysokoskolske]
   positive: [AGE]
