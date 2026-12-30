@@ -1,0 +1,94 @@
+"""Command line: ``pokec-fairness data`` downloads a subset, ``pokec-fairness run`` runs an experiment."""
+
+import argparse
+import time
+from pathlib import Path
+
+import torch
+
+from pokec_fairness import report
+from pokec_fairness.config import load_experiment
+from pokec_fairness.data import DATASETS, load_graph
+from pokec_fairness.download import download
+from pokec_fairness.experiment import METHODS, run_case
+
+
+def main(arguments: list[str] | None = None) -> None:
+    options = _parser().parse_args(arguments)
+    options.command(options)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="pokec-fairness", description=__doc__)
+    commands = parser.add_subparsers(required=True)
+
+    data = commands.add_parser("data", help="download a Pokec subset and check it")
+    data.add_argument("dataset", choices=sorted(DATASETS))
+    data.add_argument("--data", type=Path, default=Path("data"))
+    data.set_defaults(command=_data)
+
+    run = commands.add_parser("run", help="train and score every case of an experiment")
+    run.add_argument("config", type=Path)
+    run.add_argument("--data", type=Path, default=Path("data"))
+    run.add_argument("--output", type=Path, help="directory of the results (default: results/<experiment>)")
+    run.add_argument("--device", default="cpu", help="cpu (default) or cuda")
+    run.add_argument("--methods", nargs="+", choices=METHODS, help="override the methods of the config")
+    run.add_argument("--seeds", nargs="+", type=int, help="override the seeds of the config")
+    run.add_argument("--hidden", nargs="+", type=int, help="override the hidden sizes of the config")
+    run.set_defaults(command=_run)
+    return parser
+
+
+def _data(options: argparse.Namespace) -> None:
+    download(DATASETS[options.dataset], options.data / options.dataset)
+
+
+def _run(options: argparse.Namespace) -> None:
+    experiment = load_experiment(options.config)
+    methods = options.methods or experiment.methods
+    seeds = options.seeds or experiment.seeds
+    hidden_dims = options.hidden or experiment.hidden_dims
+    output = options.output or Path("results") / experiment.name
+    device = torch.device(options.device)
+
+    graph = load_graph(experiment, options.data)
+    description = report.describe_graph(graph)
+    print(f"{experiment.name}: {description}")
+    graph = graph.to(device)
+
+    start = time.perf_counter()
+    rows = []
+    for hidden in hidden_dims:
+        for method in methods:
+            for seed in seeds:
+                row = run_case(graph, experiment, method, hidden, seed)
+                rows.append(row)
+                print(
+                    f"{method:<12} hidden={hidden} seed={seed:<3} epochs={row['epochs']:<4}"
+                    f" loss {row['first_loss']:.3f} -> {row['last_loss']:.3f}"
+                    f" F1={row['f1']:.3f} excess gap={row['excess_gap']:+.1f} points"
+                    f" ({row['seconds']:.0f} s)",
+                    flush=True,
+                )
+    elapsed = time.perf_counter() - start
+
+    summary = report.summarise(rows)
+    report.write_csv(output / "runs.csv", rows)
+    report.write_csv(output / "summary.csv", summary)
+    report.write_json(
+        output / "run.json",
+        {
+            "config": str(options.config),
+            "graph": description,
+            "models_trained": len(rows),
+            "seconds": round(elapsed),
+            "machine": report.describe_machine(device),
+        },
+    )
+    print(f"\n{len(rows)} models trained in {elapsed:.0f} s on {device}")
+    print(f"True gap: {description['true_gap']:+.1f} points")
+    print(f"{'method':<12} {'hidden':>6} {'macro-F1':>9} {'excess gap (points)':>20}")
+    for line in summary:
+        gap = f"{line['excess_gap_mean']:+.1f} ± {line['excess_gap_std']:.1f}"
+        print(f"{line['method']:<12} {line['hidden']:>6} {line['f1_mean']:>9.3f} {gap:>20}")
+    print(f"Written to {output}/")
