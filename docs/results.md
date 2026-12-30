@@ -47,7 +47,8 @@ Resampling and reweighting cannot be ranked: their difference is smaller than th
 ## Without the users who only declared university
 
 [`configs/school_age_no_university.yaml`](../configs/school_age_no_university.yaml), hidden size 256. The 17,226 scorable
-users declared exactly one of primary school, apprenticeship and secondary school. Label rates: 39 % under 25 and
+users declared exactly one of primary school, apprenticeship and secondary school. Compared with the first task, the 2,196 who
+only declared university leave, and 82 who declared university and one other level come in. Label rates: 39 % under 25 and
 91 % from 25. True gap: 51.8 points.
 
 | Method | Macro-F1 | Excess gap | Excess gap in probabilities | Equal opportunity difference | Leakage |
@@ -98,7 +99,7 @@ Each feature is shuffled among all users, 5 times for each seed, and the loss of
 
 The largest loss is 0.0047, for a macro-F1 of 0.733: no single feature carries the prediction. The ranking is
 unstable, as the standard deviations are of the same order as the losses. Permutation also underrates
-correlated features, and these are correlated.
+features that are correlated with others.
 
 ## The demo experiment
 

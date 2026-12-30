@@ -22,7 +22,7 @@ data: .venv   ## Download Pokec-z (50 MB) and check it
 demo: .venv   ## Train an MLP, GraphSAGE and a reweighted GraphSAGE on a subgraph, on the CPU
 	$(RUN) pokec-fairness run configs/demo.yaml --output output/demo
 
-results: .venv ## Regenerate every published result (DEVICE=cuda to use a GPU)
+results: .venv ## Regenerate the two experiments, the probes and the figure (DEVICE=cuda to use a GPU)
 	$(RUN) pokec-fairness run configs/school_age.yaml --device $(DEVICE)
 	$(RUN) pokec-fairness run configs/school_age_no_university.yaml --device $(DEVICE)
 	$(RUN) pokec-fairness probe configs/school_age.yaml --device $(DEVICE)

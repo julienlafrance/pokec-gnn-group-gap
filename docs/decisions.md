@@ -23,14 +23,15 @@ are not studied here. The scan and the 5-seed check belong to the original study
 ## Two earlier experiments, not re-run
 
 - **Smoking × age.** A first report gave an excess of +3.6 points for GraphSAGE and +0.6 after reweighting. A notebook run
-  later, on another Pokec subset and with other filters and features, gave −2.4 ± 1.7 and −8.1 ± 1.6. Several things changed at
-  once and the cause of the reversal was not measured. The first result also had a feature that gave away part of the label.
-- **Sexual attitudes × age.** Set aside: a smaller excess, and a subject too sensitive for data about real people.
+  later, with other data, filters and features, gave −2.4 ± 1.7 and −8.1 ± 1.6. Several things changed at once, and the cause of
+  the reversal was not measured.
+- **Sexual attitudes × age.** Not published here: the subject is too sensitive for data about real people. The original study
+  reported an excess for GraphSAGE; it was not checked again.
 
 ## What changed from the original scripts
 
 The package gives the same test predictions, bit for bit, as the original scripts on the 15 cases compared (same seed, CPU and
-library versions). These changes were then made on purpose:
+library versions). The 8 of them that a later run through the command line covers have the same scores. These changes were then made on purpose:
 
 | Change | Before | After |
 |---|---|---|
