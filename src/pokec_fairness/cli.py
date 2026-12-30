@@ -137,6 +137,16 @@ def _probe(options: argparse.Namespace) -> None:
         print(f"seed={seed} done after {time.perf_counter() - start:.0f} s", flush=True)
     report.write_csv(output / "importance.csv", probes.summarise_importance(importance, graph))
     report.write_csv(output / "perturbations.csv", probes.summarise_perturbations(perturbed))
+    report.write_json(
+        output / "probe.json",
+        {
+            "config": str(options.config),
+            "hidden": options.hidden,
+            "seeds": list(seeds),
+            "seconds": round(time.perf_counter() - start),
+            "machine": report.describe_machine(device),
+        },
+    )
     print(f"Written to {output}/importance.csv and {output}/perturbations.csv")
 
 

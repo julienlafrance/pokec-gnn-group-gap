@@ -1,11 +1,12 @@
-"""Resampling must reach the training loop.
+"""Resampling and reweighting must reach the training loop.
 
 ``oversample`` returns an index with duplicates. Converted to a boolean mask, as an earlier version of the
 experiment did, it becomes the original training set again: the method then silently equals the baseline.
-Testing ``oversample`` alone cannot see that, so these tests go through ``run_resampling``.
+Testing ``oversample`` alone cannot see that, so the first test goes through the methods as they are run.
 """
 
 import numpy as np
+import pytest
 import torch
 
 from pokec_fairness import experiment as runner
@@ -15,15 +16,16 @@ from pokec_fairness.data import split_nodes
 
 def run(method, graph, experiment):
     runner.set_seed(0)
-    return method(graph, split_nodes(graph, 0), experiment, hidden=8, seed=0)
+    return runner.METHODS[method](graph, split_nodes(graph, 0), experiment, hidden=8, seed=0)
 
 
-def test_resampling_changes_the_training(graph, experiment):
-    plain = run(runner.run_graphsage, graph, experiment)
-    resampled = run(runner.run_resampling, graph, experiment)
-    # Same seed, same split, same initial weights: only the training examples differ.
-    assert plain.log.losses[0] != resampled.log.losses[0]
-    assert plain.log.losses[-1] != resampled.log.losses[-1]
+@pytest.mark.parametrize("method", ["resampling", "reweighting"])
+def test_the_correction_changes_the_training(graph, experiment, method):
+    plain = run("graphsage", graph, experiment)
+    corrected = run(method, graph, experiment)
+    # Same seed, same split, same initial weights: only the training examples or their weights differ.
+    assert plain.log.losses[0] != corrected.log.losses[0]
+    assert plain.log.losses[-1] != corrected.log.losses[-1]
 
 
 def test_a_repeated_node_counts_as_many_times_in_the_loss(graph):
