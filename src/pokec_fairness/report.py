@@ -91,11 +91,22 @@ def _cpu_name() -> str:
     return platform.processor() or platform.machine()
 
 
-def _commit() -> str:
-    """Commit of the code that ran, marked when tracked files had been modified."""
-    command = ["git", "-C", str(Path(__file__).parent), "describe", "--always", "--dirty", "--abbrev=40"]
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
-    return result.stdout.strip() or "unknown"
+def _commit(root: Path = Path(__file__).parents[2]) -> str:
+    """Commit of the code that ran, marked ``-modified`` if the code differs from it.
+
+    Changes to ``results/`` do not count: a run rewrites these files itself.
+    """
+
+    def git(*arguments: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["git", "-C", str(root), *arguments], capture_output=True, text=True, check=False
+        )
+
+    commit = git("rev-parse", "HEAD").stdout.strip()
+    if not commit:
+        return "unknown"
+    unchanged = git("diff", "--quiet", "HEAD", "--", "src", "configs", "uv.lock").returncode == 0
+    return commit if unchanged else f"{commit}-modified"
 
 
 def write_json(path: Path, content: dict) -> None:

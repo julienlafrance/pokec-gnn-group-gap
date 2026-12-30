@@ -2,6 +2,7 @@
 
 import csv
 import json
+import subprocess
 
 import pytest
 import yaml
@@ -56,3 +57,22 @@ def test_summary_is_the_mean_and_population_deviation_over_seeds():
     rows = [{"method": "m", "hidden": 8, **scores, "excess_gap": value} for value in (1.0, 3.0)]
     (line,) = report.summarise(rows)
     assert (line["seeds"], line["excess_gap_mean"], line["excess_gap_std"]) == (2, 2.0, 1.0)
+
+
+def test_recorded_commit_flags_changes_to_the_code_only(tmp_path):
+    def git(*arguments):
+        identity = ["-c", "user.name=test", "-c", "user.email=test@example.org"]
+        subprocess.run(["git", "-C", str(tmp_path), *identity, *arguments], check=True, capture_output=True)
+
+    for name in ("src", "configs", "results"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "file").write_text("before")
+    (tmp_path / "uv.lock").write_text("before")
+    git("init")
+    git("add", ".")
+    git("commit", "-m", "first")
+
+    (tmp_path / "results" / "file").write_text("after")
+    assert len(report._commit(tmp_path)) == 40
+    (tmp_path / "src" / "file").write_text("after")
+    assert report._commit(tmp_path).endswith("-modified")
