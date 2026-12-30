@@ -37,8 +37,8 @@ The full tables, with FairDrop, a FairGNN variant and INLP, are in [docs/results
 ## Try it
 
 ```bash
-git clone https://github.com/julienlafrance/pokec-gnn-bias-amplification
-cd pokec-gnn-bias-amplification
+git clone https://github.com/julienlafrance/pokec-gnn-group-gap
+cd pokec-gnn-group-gap
 make data    # installs the environment, then downloads Pokec-z (50 MB) and checks it
 make demo    # trains 9 models on the CPU: 2 to 4 minutes on 8 cores
 ```

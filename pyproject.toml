@@ -1,5 +1,5 @@
 [project]
-name = "pokec-gnn-bias-amplification"
+name = "pokec-gnn-group-gap"
 version = "0.1.0"
 description = "Does a graph neural network widen a gap between two groups beyond the gap in the data? Measured on Pokec-z."
 readme = "README.md"
