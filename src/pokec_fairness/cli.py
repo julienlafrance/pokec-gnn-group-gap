@@ -91,6 +91,7 @@ def _run(options: argparse.Namespace) -> None:
             for seed in seeds:
                 row = run_case(graph, experiment, method, hidden, seed)
                 rows.append(row)
+                report.write_csv(output / "runs.csv", rows)  # after every model: a long run can be followed
                 print(
                     f"{method:<12} hidden={hidden} seed={seed:<3} epochs={row['epochs']:<4}"
                     f" loss {row['first_loss']:.3f} -> {row['last_loss']:.3f}"
@@ -101,7 +102,6 @@ def _run(options: argparse.Namespace) -> None:
     elapsed = time.perf_counter() - start
 
     summary = report.summarise(rows)
-    report.write_csv(output / "runs.csv", rows)
     report.write_csv(output / "summary.csv", summary)
     report.write_json(
         output / "run.json",
