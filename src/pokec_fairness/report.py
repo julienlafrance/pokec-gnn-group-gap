@@ -48,9 +48,8 @@ def format_summary(rows: list[dict]) -> str:
 
     The range is shown rather than a standard deviation, which says little about a handful of seeds.
     """
-    lines = [
-        f"{'method':<12} {'hidden':>6} {'seeds':>5} {'macro-F1':>9}   excess gap in points (lowest, highest seed)"
-    ]
+    header = f"{'method':<12} {'hidden':>6} {'seeds':>5} {'macro-F1':>9}"
+    lines = [f"{header}   excess gap in points (lowest, highest seed)"]
     for line in summarise(rows):
         gaps = [
             row["excess_gap"]
