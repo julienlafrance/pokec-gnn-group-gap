@@ -13,16 +13,16 @@
     89,
     99
   ],
-  "seconds": 391,
+  "seconds": 246,
   "machine": {
-    "device": "NVIDIA GeForce RTX 3090",
-    "threads": 64,
-    "python": "3.12.3",
+    "device": "NVIDIA GeForce RTX 4090",
+    "threads": 24,
+    "python": "3.12.12",
     "torch": "2.11.0",
     "torch-geometric": "2.7.0",
     "scikit-learn": "1.8.0",
     "numpy": "2.4.4",
     "polars": "1.40.1",
-    "commit": "6dae236c28e5a509d284ed11c1e57beb0e9b7a57"
+    "commit": "a1121ed9cd49b0976151fe83a6fc499f8ba7bc4a"
   }
 }
