@@ -48,7 +48,6 @@ mlp             256     0.691           +9.3 ± 2.1
 graphsage       256     0.725          +11.7 ± 1.4
 reweighting     256     0.706           -1.9 ± 0.0
 Written to output/demo/
-50 passed in 6.94s
 ```
 
 It shows the excess of the first task and its correction. On this smaller graph GraphSAGE and the MLP are close, so it
