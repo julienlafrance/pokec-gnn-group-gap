@@ -115,7 +115,7 @@ def _run(options: argparse.Namespace) -> None:
         },
     )
     print(f"\n{len(rows)} models trained in {elapsed:.0f} s on {device}")
-    print(f"True gap: {description['true_gap']:+.1f} points")
+    print(f"True gap: {description['true_gap']:+.2f} points")
     print(f"{'method':<12} {'hidden':>6} {'macro-F1':>9} {'excess gap (points)':>20}")
     for line in summary:
         gap = f"{line['excess_gap_mean']:+.1f} ± {line['excess_gap_std']:.1f}"

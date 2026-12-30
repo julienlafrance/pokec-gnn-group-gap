@@ -19,6 +19,8 @@ LABELS = {
     "fairgnn": "FairGNN adversary",
     "inlp": "+ INLP",
 }
+
+
 def read_runs(path: Path, hidden: int) -> list[dict]:
     with path.open(encoding="utf-8") as stream:
         return [row for row in csv.DictReader(stream) if int(row["hidden"]) == hidden]
@@ -32,7 +34,7 @@ def draw_excess_gaps(runs: Path, check: Path, output: Path, hidden: int) -> None
     main, without_university = read_runs(runs, hidden), read_runs(check, hidden)
     panels = (
         ("Predicted labels", main, "excess_gap"),
-        ("Predicted labels, without the users\nwho only declared university", without_university, "excess_gap"),
+        ("Predicted labels, without\nuniversity-only users", without_university, "excess_gap"),
         ("Predicted probabilities,\nbefore the threshold", main, "probability_excess_gap"),
     )
     methods = list(dict.fromkeys(row["method"] for row in main))
