@@ -43,6 +43,27 @@ def summarise(rows: list[dict]) -> list[dict]:
     return summary
 
 
+def format_summary(rows: list[dict]) -> str:
+    """Table for the terminal: mean of each method, with the lowest and highest seed for the excess gap.
+
+    The range is shown rather than a standard deviation, which says little about a handful of seeds.
+    """
+    lines = [
+        f"{'method':<12} {'hidden':>6} {'seeds':>5} {'macro-F1':>9}   excess gap in points (lowest, highest seed)"
+    ]
+    for line in summarise(rows):
+        gaps = [
+            row["excess_gap"]
+            for row in rows
+            if (row["method"], row["hidden"]) == (line["method"], line["hidden"])
+        ]
+        lines.append(
+            f"{line['method']:<12} {line['hidden']:>6} {line['seeds']:>5} {line['f1_mean']:>9.3f}"
+            f"   {line['excess_gap_mean']:+.2f} ({min(gaps):+.2f}, {max(gaps):+.2f})"
+        )
+    return "\n".join(lines)
+
+
 def write_csv(path: Path, rows: Iterable[dict]) -> None:
     rows = list(rows)
     path.parent.mkdir(parents=True, exist_ok=True)

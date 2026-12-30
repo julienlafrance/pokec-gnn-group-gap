@@ -59,6 +59,14 @@ def test_summary_is_the_mean_and_population_deviation_over_seeds():
     assert (line["seeds"], line["excess_gap_mean"], line["excess_gap_std"]) == (2, 2.0, 1.0)
 
 
+def test_terminal_table_keeps_close_seeds_apart():
+    """Three seeds within 0.1 point used to be printed as "± 0.0"."""
+    scores = dict.fromkeys(report.SCORES, 0.0)
+    rows = [{"method": "m", "hidden": 8, **scores, "excess_gap": gap} for gap in (-1.89, -1.94, -1.88)]
+    last_line = report.format_summary(rows).splitlines()[-1]
+    assert last_line.split() == ["m", "8", "3", "0.000", "-1.90", "(-1.94,", "-1.88)"]
+
+
 def test_recorded_commit_flags_changes_to_the_code_only(tmp_path):
     def git(*arguments):
         identity = ["-c", "user.name=test", "-c", "user.email=test@example.org"]
