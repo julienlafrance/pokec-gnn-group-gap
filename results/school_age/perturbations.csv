@@ -1,0 +1,17 @@
+method,perturbation,level,f1_mean,f1_std,excess_gap_mean,excess_gap_std
+graphsage,none,0.0,0.733,0.006,14.89,1.88
+graphsage,feature noise,0.1,0.734,0.0064,14.87,1.89
+graphsage,feature noise,0.3,0.7315,0.0074,14.42,1.95
+graphsage,feature noise,0.5,0.7273,0.008,13.44,2.23
+graphsage,edges removed,0.1,0.732,0.0057,14.49,1.8
+graphsage,edges removed,0.3,0.729,0.0079,13.23,1.97
+graphsage,edges removed,0.5,0.724,0.0072,11.4,1.95
+graphsage,edges removed,1.0,0.6718,0.0099,4.62,2.15
+reweighting,none,0.0,0.7121,0.0072,0.65,2.94
+reweighting,feature noise,0.1,0.711,0.0069,0.71,2.92
+reweighting,feature noise,0.3,0.7092,0.0068,0.13,3.06
+reweighting,feature noise,0.5,0.7036,0.0062,-0.63,2.99
+reweighting,edges removed,0.1,0.7091,0.0065,-0.02,3.16
+reweighting,edges removed,0.3,0.7037,0.0059,-1.19,3.54
+reweighting,edges removed,0.5,0.6972,0.0041,-3.34,3.34
+reweighting,edges removed,1.0,0.6258,0.0172,-7.29,2.74

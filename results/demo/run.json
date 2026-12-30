@@ -1,0 +1,27 @@
+{
+  "config": "configs/demo.yaml",
+  "graph": {
+    "nodes": 19340,
+    "edges": 104481,
+    "features": 270,
+    "valid_nodes": 19340,
+    "valid_nodes_in_group_1": 8575,
+    "label_rate_group_0": 0.3805,
+    "label_rate_group_1": 0.711,
+    "true_gap": 33.05,
+    "assortativity": 0.533
+  },
+  "models_trained": 30,
+  "seconds": 639,
+  "machine": {
+    "device": "AMD EPYC 7B13 64-Core Processor",
+    "threads": 8,
+    "python": "3.12.16",
+    "torch": "2.11.0+cpu",
+    "torch-geometric": "2.7.0",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.4.4",
+    "polars": "1.40.1",
+    "commit": "eae6156ff70ac36aa61acc8b8c6627706362159c"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "config": "configs/school_age.yaml",
+  "graph": {
+    "nodes": 67796,
+    "edges": 882765,
+    "features": 270,
+    "valid_nodes": 19340,
+    "valid_nodes_in_group_1": 8575,
+    "label_rate_group_0": 0.3805,
+    "label_rate_group_1": 0.711,
+    "true_gap": 33.05,
+    "assortativity": 0.387
+  },
+  "models_trained": 140,
+  "seconds": 375,
+  "machine": {
+    "device": "NVIDIA GeForce RTX 3090",
+    "threads": 64,
+    "python": "3.12.3",
+    "torch": "2.11.0",
+    "torch-geometric": "2.7.0",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.4.4",
+    "polars": "1.40.1",
+    "commit": "6dae236c28e5a509d284ed11c1e57beb0e9b7a57"
+  }
+}

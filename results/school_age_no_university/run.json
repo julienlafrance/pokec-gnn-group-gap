@@ -1,0 +1,27 @@
+{
+  "config": "configs/school_age_no_university.yaml",
+  "graph": {
+    "nodes": 67796,
+    "edges": 882765,
+    "features": 270,
+    "valid_nodes": 17226,
+    "valid_nodes_in_group_1": 6713,
+    "label_rate_group_0": 0.3935,
+    "label_rate_group_1": 0.9118,
+    "true_gap": 51.83,
+    "assortativity": 0.387
+  },
+  "models_trained": 40,
+  "seconds": 170,
+  "machine": {
+    "device": "NVIDIA GeForce RTX 3090",
+    "threads": 64,
+    "python": "3.12.3",
+    "torch": "2.11.0",
+    "torch-geometric": "2.7.0",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.4.4",
+    "polars": "1.40.1",
+    "commit": "6dae236c28e5a509d284ed11c1e57beb0e9b7a57"
+  }
+}

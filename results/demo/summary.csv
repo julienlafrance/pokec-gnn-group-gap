@@ -1,0 +1,4 @@
+method,hidden,seeds,f1_mean,f1_std,true_gap_mean,true_gap_std,predicted_gap_mean,predicted_gap_std,excess_gap_mean,excess_gap_std,probability_excess_gap_mean,probability_excess_gap_std,demographic_parity_mean,demographic_parity_std,equal_opportunity_mean,equal_opportunity_std,leakage_mean,leakage_std
+mlp,256,10,0.695,0.0076,33.0738,0.0286,42.3569,1.2839,9.2831,1.2826,-6.6449,1.4104,0.4236,0.0128,0.2262,0.0157,0.8646,0.0065
+graphsage,256,10,0.7269,0.0069,33.0738,0.0286,45.1649,1.5701,12.0911,1.5668,-1.0244,1.7936,0.4516,0.0157,0.1928,0.0141,0.8813,0.0058
+reweighting,256,10,0.7086,0.0066,33.0738,0.0286,32.4886,1.8591,-0.5852,1.8614,-9.0789,3.8425,0.3249,0.0186,0.0867,0.0266,nan,nan

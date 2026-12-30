@@ -1,0 +1,25 @@
+{
+  "users": 67796,
+  "users_with_known_age": 46926,
+  "percent_of_known_ages_below_13": 4.4,
+  "users_with_known_age_and_one_level": 19340,
+  "level_by_age_group": {
+    "primary": {
+      "under_25": 6087,
+      "25_or_over": 121
+    },
+    "apprenticeship": {
+      "under_25": 273,
+      "25_or_over": 470
+    },
+    "secondary": {
+      "under_25": 4096,
+      "25_or_over": 6097
+    },
+    "university": {
+      "under_25": 309,
+      "25_or_over": 1887
+    }
+  },
+  "university_without_secondary_with_known_age": 2213
+}

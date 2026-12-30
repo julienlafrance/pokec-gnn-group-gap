@@ -1,0 +1,28 @@
+{
+  "config": "configs/school_age.yaml",
+  "hidden": 256,
+  "seeds": [
+    3,
+    7,
+    13,
+    21,
+    31,
+    42,
+    53,
+    71,
+    89,
+    99
+  ],
+  "seconds": 391,
+  "machine": {
+    "device": "NVIDIA GeForce RTX 3090",
+    "threads": 64,
+    "python": "3.12.3",
+    "torch": "2.11.0",
+    "torch-geometric": "2.7.0",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.4.4",
+    "polars": "1.40.1",
+    "commit": "6dae236c28e5a509d284ed11c1e57beb0e9b7a57"
+  }
+}
