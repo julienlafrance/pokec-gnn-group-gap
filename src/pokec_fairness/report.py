@@ -20,6 +20,7 @@ SCORES = (
     "true_gap",
     "predicted_gap",
     "excess_gap",
+    "probability_excess_gap",
     "demographic_parity",
     "equal_opportunity",
     "leakage",

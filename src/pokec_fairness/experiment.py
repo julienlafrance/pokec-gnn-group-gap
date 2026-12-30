@@ -23,9 +23,13 @@ from pokec_fairness.training import TrainingLog, fit, macro_f1
 
 @dataclass(frozen=True)
 class Outcome:
-    """Predicted labels of the test nodes, and embeddings of all nodes when leakage is to be measured."""
+    """Predicted labels and probabilities of the positive label for the test nodes.
+
+    ``embeddings`` covers all nodes, and is only set when leakage is to be measured.
+    """
 
     predictions: np.ndarray
+    probabilities: np.ndarray
     log: TrainingLog
     embeddings: np.ndarray | None = None
 
@@ -67,8 +71,10 @@ def make_graphsage(graph: Graph, experiment: Experiment, hidden: int) -> GraphSA
 
 
 @torch.no_grad()
-def predict(model: nn.Module, graph: Graph, split: Split) -> np.ndarray:
-    return model(graph.x, graph.edge_index)[split.test].argmax(dim=1).cpu().numpy()
+def predict(model: nn.Module, graph: Graph, split: Split) -> tuple[np.ndarray, np.ndarray]:
+    """Predicted label and probability of the positive label, for each test node."""
+    logits = model(graph.x, graph.edge_index)[split.test]
+    return logits.argmax(dim=1).cpu().numpy(), logits.softmax(dim=1)[:, 1].cpu().numpy()
 
 
 @torch.no_grad()
@@ -80,20 +86,20 @@ def run_mlp(graph: Graph, split: Split, experiment: Experiment, hidden: int, see
     """Control without the graph: what the features alone produce."""
     model = MLP(graph.x.shape[1], hidden, experiment.training.dropout).to(graph.x.device)
     log = train_classifier(model, graph, split, experiment)
-    return Outcome(predict(model, graph, split), log, embed(model, graph))
+    return Outcome(*predict(model, graph, split), log, embed(model, graph))
 
 
 def run_graphsage(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
     model = make_graphsage(graph, experiment, hidden)
     log = train_classifier(model, graph, split, experiment)
-    return Outcome(predict(model, graph, split), log, embed(model, graph))
+    return Outcome(*predict(model, graph, split), log, embed(model, graph))
 
 
 def run_resampling(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
     repeated = mitigation.oversample(split.train, graph.y, graph.sensitive, seed)
     model = make_graphsage(graph, experiment, hidden)
     log = train_classifier(model, graph, split, experiment, train=repeated)
-    return Outcome(predict(model, graph, split), log)
+    return Outcome(*predict(model, graph, split), log)
 
 
 def run_reweighting(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
@@ -101,7 +107,7 @@ def run_reweighting(graph: Graph, split: Split, experiment: Experiment, hidden: 
     weights = torch.from_numpy(mitigation.independence_weights(labels, groups)).to(graph.x.device)
     model = make_graphsage(graph, experiment, hidden)
     log = train_classifier(model, graph, split, experiment, weights=weights)
-    return Outcome(predict(model, graph, split), log)
+    return Outcome(*predict(model, graph, split), log)
 
 
 def run_fairdrop(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
@@ -110,7 +116,7 @@ def run_fairdrop(graph: Graph, split: Split, experiment: Experiment, hidden: int
     )
     model = make_graphsage(thinned, experiment, hidden)
     log = train_classifier(model, thinned, split, experiment)
-    return Outcome(predict(model, thinned, split), log)
+    return Outcome(*predict(model, thinned, split), log)
 
 
 def run_fairgnn(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
@@ -124,7 +130,7 @@ def run_fairgnn(graph: Graph, split: Split, experiment: Experiment, hidden: int,
         )
 
     log = fit(model, graph, split.val, loss, experiment.training)
-    return Outcome(predict(model, graph, split), log)
+    return Outcome(*predict(model, graph, split), log)
 
 
 def run_inlp(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
@@ -136,7 +142,8 @@ def run_inlp(graph: Graph, split: Split, experiment: Experiment, hidden: int, se
     labels, groups = graph.y.cpu().numpy(), graph.sensitive.cpu().numpy()
     cleaned = mitigation.project(raw, mitigation.nullspace_projection(raw[train], groups[train], seed))
     classifier = LogisticRegression(max_iter=1000, random_state=seed).fit(cleaned[train], labels[train])
-    return Outcome(classifier.predict(cleaned[test]), log, cleaned)
+    probabilities = classifier.predict_proba(cleaned[test])[:, 1]
+    return Outcome(classifier.predict(cleaned[test]), probabilities, log, cleaned)
 
 
 METHODS = {
@@ -169,6 +176,7 @@ def score(outcome: Outcome, graph: Graph, split: Split, seed: int) -> dict[str, 
         "true_gap": metrics.group_gap(labels, groups),
         "predicted_gap": metrics.group_gap(predictions, groups),
         "excess_gap": metrics.excess_gap(predictions, labels, groups),
+        "probability_excess_gap": metrics.excess_gap(outcome.probabilities, labels, groups),
         "demographic_parity": metrics.demographic_parity_difference(predictions, groups),
         "equal_opportunity": metrics.equal_opportunity_difference(predictions, labels, groups),
         "leakage": leakage,

@@ -22,6 +22,16 @@ def test_excess_gap_is_predicted_gap_minus_true_gap():
     assert metrics.excess_gap(PREDICTIONS, LABELS, GROUPS) == pytest.approx(25.0)
 
 
+def test_threshold_alone_can_widen_a_gap():
+    # Every probability is the label rate of its group, the best guess without any feature.
+    groups = np.repeat([0, 1], 10)
+    labels = np.array([1] * 4 + [0] * 6 + [1] * 7 + [0] * 3)
+    probabilities = np.where(groups == 1, 0.7, 0.4)
+    assert metrics.excess_gap(probabilities, labels, groups) == pytest.approx(0.0)
+    # After the threshold: 100 % positive in group 1, 0 % in group 0, for a true gap of 30 points.
+    assert metrics.excess_gap(probabilities > 0.5, labels, groups) == pytest.approx(70.0)
+
+
 def test_perfect_predictions_have_no_excess_but_a_demographic_parity_difference():
     assert metrics.excess_gap(LABELS, LABELS, GROUPS) == 0.0
     assert metrics.demographic_parity_difference(LABELS, GROUPS) == pytest.approx(0.25)
