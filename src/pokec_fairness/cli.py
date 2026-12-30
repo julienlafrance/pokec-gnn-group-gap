@@ -1,4 +1,4 @@
-"""Command line of the study: download a subset, run an experiment, probe the trained models."""
+"""Command line of the study: download a subset, run an experiment, probe the models, draw the figure."""
 
 import argparse
 import os
@@ -12,6 +12,7 @@ from pokec_fairness.config import load_experiment
 from pokec_fairness.data import DATASETS, load_graph
 from pokec_fairness.download import download
 from pokec_fairness.experiment import METHODS, run_case
+from pokec_fairness.figure import draw_excess_gaps
 
 
 def main(arguments: list[str] | None = None) -> None:
@@ -46,6 +47,12 @@ def _parser() -> argparse.ArgumentParser:
     probe.add_argument("--seeds", nargs="+", type=int, help="override the seeds of the config")
     probe.add_argument("--hidden", type=int, default=256)
     probe.set_defaults(command=_probe)
+
+    figure = commands.add_parser("figure", help="draw the excess gaps of a finished run")
+    figure.add_argument("runs", type=Path, help="the runs.csv file written by `run`")
+    figure.add_argument("output", type=Path)
+    figure.add_argument("--hidden", type=int, default=256)
+    figure.set_defaults(command=_figure)
     return parser
 
 
@@ -131,3 +138,8 @@ def _probe(options: argparse.Namespace) -> None:
     report.write_csv(output / "importance.csv", probes.summarise_importance(importance, graph))
     report.write_csv(output / "perturbations.csv", probes.summarise_perturbations(perturbed))
     print(f"Written to {output}/importance.csv and {output}/perturbations.csv")
+
+
+def _figure(options: argparse.Namespace) -> None:
+    draw_excess_gaps(options.runs, options.output, options.hidden)
+    print(f"Written to {options.output}")

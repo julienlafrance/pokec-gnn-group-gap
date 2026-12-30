@@ -23,6 +23,7 @@ node_modules/
 
 # data, weights and generated outputs never belong in git
 data/
+output/
 !data/README.md
 *.parquet
 *.npy
