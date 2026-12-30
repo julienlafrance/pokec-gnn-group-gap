@@ -1,35 +1,15 @@
-# secrets and local configuration
-.env
-.env.*
-!.env.example
-.secret/*
-!.secret/README.md
-!.secret/*.example
-*.pem
-*.key
-*.ovpn
-
 # environments, caches, editor files
+.env
 .venv/
-venv/
 __pycache__/
 .ruff_cache/
 .pytest_cache/
-.mypy_cache/
-node_modules/
 .idea/
 .vscode/
 .DS_Store
 
-# data, weights and generated outputs never belong in git
+# downloaded data, demo output, model weights
 data/
 output/
-!data/README.md
-*.parquet
-*.npy
-*.npz
 *.pt
-*.pth
-*.ckpt
-*.duckdb
 *.log

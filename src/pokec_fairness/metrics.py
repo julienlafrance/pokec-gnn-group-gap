@@ -14,7 +14,10 @@ def group_gap(values: np.ndarray, sensitive: np.ndarray) -> float:
 
 
 def excess_gap(predictions: np.ndarray, labels: np.ndarray, sensitive: np.ndarray) -> float:
-    """Predicted gap minus true gap, in points. Positive when the model widens the gap in the data.
+    """Predicted gap minus true gap, in points.
+
+    With a positive true gap, as in the published experiments, a positive value means that the model widens
+    it. With a negative true gap, a positive value means the opposite: the model narrows or reverses it.
 
     ``predictions`` are labels, or probabilities to measure the gap before the 0.5 threshold is applied.
     """

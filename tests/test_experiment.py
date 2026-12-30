@@ -10,7 +10,7 @@ from torch import nn
 from pokec_fairness import experiment as runner
 from pokec_fairness.config import SensitiveAttribute, Training, ValidNodes, load_experiment
 from pokec_fairness.data import build_graph, read_tables, split_nodes
-from pokec_fairness.models import FairGNN, ReverseGradient
+from pokec_fairness.models import MLP, FairGNN, GraphSAGE, ReverseGradient
 from pokec_fairness.training import fit
 
 CONFIGS = sorted((Path(__file__).parent.parent / "configs").glob("*.yaml"))
@@ -73,6 +73,18 @@ def test_only_the_mlp_ignores_the_edges(graph, experiment):
 
     assert losses("mlp", graph) == losses("mlp", without_edges)
     assert losses("graphsage", graph) != losses("graphsage", without_edges)
+
+
+def test_graphsage_without_edges_is_the_mlp(graph):
+    """The extra weights of GraphSAGE only read the neighbours: the control removes nothing else."""
+    graphsage, mlp = GraphSAGE(2, 8, dropout=0.0), MLP(2, 8, dropout=0.0)
+    with torch.no_grad():
+        for source, copy in ((graphsage.first, mlp.first), (graphsage.last, mlp.last)):
+            copy.weight.copy_(source.lin_r.weight)
+            copy.bias.copy_(source.lin_l.bias)
+    no_edges = graph.edge_index[:, :0]
+    assert torch.allclose(graphsage(graph.x, no_edges), mlp(graph.x, no_edges), atol=1e-6)
+    assert not torch.allclose(graphsage(graph.x, graph.edge_index), mlp(graph.x, no_edges), atol=1e-2)
 
 
 def test_gradient_reversal():

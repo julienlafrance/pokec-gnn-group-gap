@@ -72,7 +72,8 @@ def nullspace_projection(
     """Matrix removing the directions a linear probe uses to read a binary group.
 
     Iterative nullspace projection (Ravfogel et al., 2020). Stops early once the probe's training
-    accuracy falls below ``0.5 + slack``.
+    accuracy falls below ``0.5 + slack``. This threshold ignores the class sizes: when one group is larger than
+    that share, a probe that always answers the larger group does not stop the iterations.
     """
     current = embeddings.astype(np.float64)
     size = current.shape[1]

@@ -22,13 +22,20 @@ def test_excess_gap_is_predicted_gap_minus_true_gap():
     assert metrics.excess_gap(PREDICTIONS, LABELS, GROUPS) == pytest.approx(25.0)
 
 
+def test_excess_gap_reads_the_other_way_when_the_true_gap_is_negative():
+    # Groups swapped: true gap -25 points, predicted gap -50. The gap doubles and the excess is negative.
+    assert metrics.excess_gap(PREDICTIONS, LABELS, 1 - GROUPS) == pytest.approx(-25.0)
+    # A model that predicts the same for everyone narrows the gap, and the excess is positive.
+    assert metrics.excess_gap(np.zeros(8), LABELS, 1 - GROUPS) == pytest.approx(25.0)
+
+
 def test_threshold_alone_can_widen_a_gap():
     # Every probability is the label rate of its group, the best guess without any feature.
     groups = np.repeat([0, 1], 10)
     labels = np.array([1] * 4 + [0] * 6 + [1] * 7 + [0] * 3)
     probabilities = np.where(groups == 1, 0.7, 0.4)
     assert metrics.excess_gap(probabilities, labels, groups) == pytest.approx(0.0)
-    # After the threshold: 100 % positive in group 1, 0 % in group 0, for a true gap of 30 points.
+    # After the threshold: 100% positive in group 1, 0% in group 0, for a true gap of 30 points.
     assert metrics.excess_gap(probabilities > 0.5, labels, groups) == pytest.approx(70.0)
 
 

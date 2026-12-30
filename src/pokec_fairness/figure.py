@@ -16,7 +16,7 @@ LABELS = {
     "resampling": "+ resampling",
     "reweighting": "+ reweighting",
     "fairdrop": "+ FairDrop",
-    "fairgnn": "FairGNN adversary",
+    "fairgnn": "FairGNN variant",
     "inlp": "+ INLP",
 }
 
@@ -34,8 +34,8 @@ def draw_excess_gaps(runs: Path, check: Path, output: Path, hidden: int) -> None
     main, without_university = read_runs(runs, hidden), read_runs(check, hidden)
     panels = (
         ("Predicted labels", main, "excess_gap"),
-        ("Predicted labels, without\nuniversity-only users", without_university, "excess_gap"),
         ("Predicted probabilities,\nbefore the threshold", main, "probability_excess_gap"),
+        ("Predicted labels, without\nuniversity-only users", without_university, "excess_gap"),
     )
     methods = list(dict.fromkeys(row["method"] for row in main))
     seeds = len({row["seed"] for row in main})
