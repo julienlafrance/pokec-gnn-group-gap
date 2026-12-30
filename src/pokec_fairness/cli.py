@@ -50,6 +50,7 @@ def _parser() -> argparse.ArgumentParser:
 
     figure = commands.add_parser("figure", help="draw the excess gaps of a finished run")
     figure.add_argument("runs", type=Path, help="the runs.csv file written by `run`")
+    figure.add_argument("check", type=Path, help="the same for the run without university-only users")
     figure.add_argument("output", type=Path)
     figure.add_argument("--hidden", type=int, default=256)
     figure.set_defaults(command=_figure)
@@ -151,5 +152,5 @@ def _probe(options: argparse.Namespace) -> None:
 
 
 def _figure(options: argparse.Namespace) -> None:
-    draw_excess_gaps(options.runs, options.output, options.hidden)
+    draw_excess_gaps(options.runs, options.check, options.output, options.hidden)
     print(f"Written to {options.output}")

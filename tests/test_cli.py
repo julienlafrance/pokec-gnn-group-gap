@@ -46,7 +46,8 @@ def test_run_then_figure(config, tmp_path):
     ]
     assert json.loads((output / "run.json").read_text())["models_trained"] == 4
 
-    cli.main(["figure", str(output / "runs.csv"), str(tmp_path / "figure.png"), "--hidden", "8"])
+    runs_csv = str(output / "runs.csv")
+    cli.main(["figure", runs_csv, runs_csv, str(tmp_path / "figure.png"), "--hidden", "8"])
     assert (tmp_path / "figure.png").read_bytes().startswith(b"\x89PNG")
 
 

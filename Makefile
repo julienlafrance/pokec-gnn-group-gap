@@ -29,7 +29,8 @@ results: .venv ## Regenerate every published result (DEVICE=cuda to use a GPU)
 	$(MAKE) figure
 
 figure: .venv ## Redraw the figure of the README from the published results
-	$(RUN) pokec-fairness figure results/school_age/runs.csv docs/excess_gap.png
+	$(RUN) pokec-fairness figure results/school_age/runs.csv \
+		results/school_age_no_university/runs.csv docs/excess_gap.png
 
 test: .venv   ## Run the tests (no download needed)
 	$(RUN) pytest
