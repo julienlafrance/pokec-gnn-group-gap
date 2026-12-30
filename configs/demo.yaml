@@ -1,0 +1,39 @@
+# The question of school_age.yaml on a smaller graph, for a machine without a GPU: only the nodes that
+# can be scored are kept, with the edges between them.
+name: demo
+dataset: pokec-z
+
+target: stredoskolske # completed secondary school
+sensitive:
+  name: age_25_or_over
+  column: AGE
+  min_value: 25
+
+# Declared exactly one level of education, and a known age.
+valid:
+  exactly_one_of: [zakladne, ucnovske, stredoskolske, vysokoskolske]
+  positive: [AGE]
+  expected_count: 19340
+
+valid_nodes_only: true
+
+# Other answers to the same question, and the raw sensitive attributes.
+drop_features:
+  - zakladne
+  - ucnovske
+  - vysokoskolske
+  - completed_level_of_education_indicator
+  - AGE
+  - gender
+  - region
+
+seeds: [3, 7, 13]
+hidden_dims: [256]
+methods: [mlp, graphsage, reweighting]
+
+training:
+  learning_rate: 0.005
+  weight_decay: 0.0005
+  dropout: 0.5
+  max_epochs: 200
+  patience: 30

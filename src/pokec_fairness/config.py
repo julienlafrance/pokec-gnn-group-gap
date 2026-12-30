@@ -48,6 +48,7 @@ class Experiment:
     seeds: tuple[int, ...]
     hidden_dims: tuple[int, ...]
     methods: tuple[str, ...]
+    valid_nodes_only: bool = False  # drop the other nodes, and their edges, from the graph
     training: Training = field(default_factory=Training)
 
 

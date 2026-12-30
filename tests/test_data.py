@@ -7,7 +7,7 @@ import pytest
 import torch
 
 from pokec_fairness.config import ValidNodes
-from pokec_fairness.data import DATASETS, build_graph, read_tables, split_nodes
+from pokec_fairness.data import DATASETS, Graph, build_graph, keep_valid_nodes, read_tables, split_nodes
 from pokec_fairness.download import download
 
 
@@ -64,6 +64,22 @@ def test_unexpected_number_of_valid_nodes_is_refused(dataset, experiment):
 def test_unknown_column_is_refused(dataset, experiment):
     with pytest.raises(ValueError, match="no_such_column"):
         build_graph(*read_tables(*dataset), replace(experiment, drop_features=("no_such_column",)))
+
+
+def test_subgraph_renumbers_the_edges_between_valid_nodes():
+    graph = Graph(
+        x=torch.tensor([[0.0], [1.0], [2.0], [3.0]]),
+        edge_index=torch.tensor([[0, 0, 2, 3], [1, 2, 3, 0]]),
+        y=torch.tensor([0, 1, 0, 1]),
+        sensitive=torch.tensor([1, 0, 1, 0]),
+        valid=torch.tensor([True, False, True, True]),
+        feature_names=("position",),
+    )
+    small = keep_valid_nodes(graph)
+    # Node 1 goes, nodes 2 and 3 become 1 and 2, and the edge 0 -> 1 disappears.
+    assert small.x.flatten().tolist() == [0.0, 2.0, 3.0]
+    assert small.edge_index.tolist() == [[0, 1, 2], [1, 2, 0]]
+    assert (small.y.tolist(), small.sensitive.tolist()) == ([0, 0, 1], [1, 1, 0])
 
 
 def test_split_is_disjoint_stratified_and_drawn_from_valid_nodes(graph):

@@ -142,6 +142,21 @@ def split_nodes(graph: Graph, seed: int) -> Split:
     return Split(*(torch.from_numpy(np.sort(part)).to(device) for part in (train, val, test)))
 
 
+def keep_valid_nodes(graph: Graph) -> Graph:
+    """Subgraph of the valid nodes. Features keep the scale computed on the whole graph."""
+    new_row = graph.valid.cumsum(dim=0) - 1
+    inside = graph.valid[graph.edge_index].all(dim=0)
+    return Graph(
+        x=graph.x[graph.valid],
+        edge_index=new_row[graph.edge_index[:, inside]],
+        y=graph.y[graph.valid],
+        sensitive=graph.sensitive[graph.valid],
+        valid=graph.valid[graph.valid],
+        feature_names=graph.feature_names,
+    )
+
+
 def load_graph(experiment: Experiment, data_root: Path) -> Graph:
     nodes, edge_index = read_tables(DATASETS[experiment.dataset], data_root / experiment.dataset)
-    return build_graph(nodes, edge_index, experiment)
+    graph = build_graph(nodes, edge_index, experiment)
+    return keep_valid_nodes(graph) if experiment.valid_nodes_only else graph
