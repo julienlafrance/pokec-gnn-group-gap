@@ -1,5 +1,7 @@
 # Does a graph neural network amplify a group gap?
 
+[![CI](https://github.com/julienlafrance/pokec-gnn-group-gap/actions/workflows/ci.yml/badge.svg)](https://github.com/julienlafrance/pokec-gnn-group-gap/actions/workflows/ci.yml)
+
 Two age groups declare different levels of education, and a model trained on their social network can
 exaggerate that difference. This project measures by how much, checks how much of it comes from the graph, and
 compares five corrections. The answer turned out to depend on which users are scored.
@@ -126,5 +128,6 @@ Pokec comes from [SNAP](https://snap.stanford.edu/data/soc-Pokec.html) (Takac an
 downloads the Pokec-z subset from the [FairGNN repository](https://github.com/EnyanDai/FairGNN) (Dai and Wang,
 2021), at a fixed commit. That repository has no licence, so nothing from it is copied here.
 
-This repository is a rework of a team course project. The code is released under the [MIT licence](LICENSE),
-which does not cover the data.
+Team course project at Telecom Paris (spring 2026). In December 2026 Julien Lafrance, one of its authors, reworked it
+for publication with AI coding agents; [docs/decisions.md](docs/decisions.md) says what changed and what was left out.
+The code is released under the [MIT licence](LICENSE), which does not cover the data.
