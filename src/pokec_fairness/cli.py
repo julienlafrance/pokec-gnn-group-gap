@@ -1,4 +1,4 @@
-"""Command line: ``pokec-fairness data`` downloads a subset, ``pokec-fairness run`` runs an experiment."""
+"""Command line of the study: download a subset, run an experiment, probe the trained models."""
 
 import argparse
 import os
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 
-from pokec_fairness import report
+from pokec_fairness import probes, report
 from pokec_fairness.config import load_experiment
 from pokec_fairness.data import DATASETS, load_graph
 from pokec_fairness.download import download
@@ -37,6 +37,15 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--seeds", nargs="+", type=int, help="override the seeds of the config")
     run.add_argument("--hidden", nargs="+", type=int, help="override the hidden sizes of the config")
     run.set_defaults(command=_run)
+
+    probe = commands.add_parser("probe", help="feature importance, and behaviour under perturbed inputs")
+    probe.add_argument("config", type=Path)
+    probe.add_argument("--data", type=Path, default=Path("data"))
+    probe.add_argument("--output", type=Path, help="directory of the results (default: results/<experiment>)")
+    probe.add_argument("--device", default="cpu", help="cpu (default) or cuda")
+    probe.add_argument("--seeds", nargs="+", type=int, help="override the seeds of the config")
+    probe.add_argument("--hidden", type=int, default=256)
+    probe.set_defaults(command=_probe)
     return parser
 
 
@@ -104,3 +113,21 @@ def _run(options: argparse.Namespace) -> None:
         gap = f"{line['excess_gap_mean']:+.1f} ± {line['excess_gap_std']:.1f}"
         print(f"{line['method']:<12} {line['hidden']:>6} {line['f1_mean']:>9.3f} {gap:>20}")
     print(f"Written to {output}/")
+
+
+def _probe(options: argparse.Namespace) -> None:
+    experiment = load_experiment(options.config)
+    seeds = options.seeds or experiment.seeds
+    output = options.output or Path("results") / experiment.name
+    device = _deterministic_device(options.device)
+    graph = load_graph(experiment, options.data).to(device)
+
+    start = time.perf_counter()
+    importance, perturbed = [], []
+    for seed in seeds:
+        importance += probes.permutation_importance(graph, experiment, options.hidden, seed)
+        perturbed += probes.perturbations(graph, experiment, options.hidden, seed)
+        print(f"seed={seed} done after {time.perf_counter() - start:.0f} s", flush=True)
+    report.write_csv(output / "importance.csv", probes.summarise_importance(importance, graph))
+    report.write_csv(output / "perturbations.csv", probes.summarise_perturbations(perturbed))
+    print(f"Written to {output}/importance.csv and {output}/perturbations.csv")

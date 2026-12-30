@@ -102,11 +102,14 @@ def run_resampling(graph: Graph, split: Split, experiment: Experiment, hidden: i
     return Outcome(*predict(model, graph, split), log)
 
 
-def run_reweighting(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
+def training_weights(graph: Graph, split: Split) -> torch.Tensor:
     labels, groups = graph.y[split.train].cpu().numpy(), graph.sensitive[split.train].cpu().numpy()
-    weights = torch.from_numpy(mitigation.independence_weights(labels, groups)).to(graph.x.device)
+    return torch.from_numpy(mitigation.independence_weights(labels, groups)).to(graph.x.device)
+
+
+def run_reweighting(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
     model = make_graphsage(graph, experiment, hidden)
-    log = train_classifier(model, graph, split, experiment, weights=weights)
+    log = train_classifier(model, graph, split, experiment, weights=training_weights(graph, split))
     return Outcome(*predict(model, graph, split), log)
 
 
