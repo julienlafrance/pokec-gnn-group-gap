@@ -17,7 +17,7 @@ from torch import nn
 from pokec_fairness import metrics, mitigation
 from pokec_fairness.config import Experiment
 from pokec_fairness.data import Graph, Split, split_nodes
-from pokec_fairness.models import FairGNN, GraphSAGE
+from pokec_fairness.models import MLP, FairGNN, GraphSAGE
 from pokec_fairness.training import TrainingLog, fit, macro_f1
 
 
@@ -74,6 +74,13 @@ def predict(model: nn.Module, graph: Graph, split: Split) -> np.ndarray:
 @torch.no_grad()
 def embed(model: nn.Module, graph: Graph) -> np.ndarray:
     return model.embed(graph.x, graph.edge_index).cpu().numpy()
+
+
+def run_mlp(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
+    """Control without the graph: what the features alone produce."""
+    model = MLP(graph.x.shape[1], hidden, experiment.training.dropout).to(graph.x.device)
+    log = train_classifier(model, graph, split, experiment)
+    return Outcome(predict(model, graph, split), log, embed(model, graph))
 
 
 def run_graphsage(graph: Graph, split: Split, experiment: Experiment, hidden: int, seed: int) -> Outcome:
@@ -133,6 +140,7 @@ def run_inlp(graph: Graph, split: Split, experiment: Experiment, hidden: int, se
 
 
 METHODS = {
+    "mlp": run_mlp,
     "graphsage": run_graphsage,
     "resampling": run_resampling,
     "reweighting": run_reweighting,

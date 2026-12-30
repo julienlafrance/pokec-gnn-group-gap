@@ -23,6 +23,22 @@ class GraphSAGE(nn.Module):
         return self.last(hidden, edge_index)
 
 
+class MLP(nn.Module):
+    """``GraphSAGE`` without the graph: same width, depth and dropout, but a node only sees itself."""
+
+    def __init__(self, n_features: int, hidden: int, dropout: float) -> None:
+        super().__init__()
+        self.dropout = dropout
+        self.first = nn.Linear(n_features, hidden)
+        self.last = nn.Linear(hidden, 2)
+
+    def embed(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        return F.relu(self.first(x))
+
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        return self.last(F.dropout(self.embed(x, edge_index), p=self.dropout, training=self.training))
+
+
 class ReverseGradient(torch.autograd.Function):
     """Identity in the forward pass; multiplies the gradient by ``-strength`` in the backward pass."""
 

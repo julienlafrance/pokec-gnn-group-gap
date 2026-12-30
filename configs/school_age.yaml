@@ -26,7 +26,7 @@ drop_features:
 
 seeds: [3, 7, 13, 21, 31, 42, 53, 71, 89, 99]
 hidden_dims: [128, 256]
-methods: [graphsage, resampling, reweighting, fairdrop, fairgnn, inlp]
+methods: [mlp, graphsage, resampling, reweighting, fairdrop, fairgnn, inlp]
 
 training:
   learning_rate: 0.005

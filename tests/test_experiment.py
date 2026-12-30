@@ -63,6 +63,18 @@ def test_unknown_config_key_is_refused(tmp_path):
         load_experiment(path)
 
 
+def test_only_the_mlp_ignores_the_edges(graph, experiment):
+    split = split_nodes(graph, 0)
+    thinned = replace(graph, edge_index=graph.edge_index[:, :10])
+
+    def losses(method, graph):
+        runner.set_seed(0)
+        return method(graph, split, experiment, hidden=8, seed=0).log.losses
+
+    assert losses(runner.run_mlp, graph) == losses(runner.run_mlp, thinned)
+    assert losses(runner.run_graphsage, graph) != losses(runner.run_graphsage, thinned)
+
+
 def test_gradient_reversal():
     x = torch.ones(3, requires_grad=True)
     y = ReverseGradient.apply(x, 2.0)
